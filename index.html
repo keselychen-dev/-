@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>薪动时刻 — 上班赚钱中</title>
+<meta name="description" content="看看今天公司已经为你的时间支付了多少钱">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#050a15;--bg2:rgba(10,18,35,.85);--bg3:rgba(20,30,55,.6);
+  --neon-gold:#f0b429;--neon-gold2:#fcd34d;--neon-gold-dim:rgba(240,180,41,.12);
+  --neon-cyan:#22d3ee;--neon-cyan-dim:rgba(34,211,238,.1);
+  --neon-red:#ef4444;--neon-green:#10b981;
+  --text:#e2e8f0;--text2:#8896ab;--text3:#4a5a72;
+  --glass:rgba(12,22,45,.55);--glass-border:rgba(240,180,41,.1);
+  --font-display:'Orbitron',monospace;
+  --font-body:'Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+html{font-size:16px;-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button{font-family:var(--font-body);cursor:pointer;border:none;outline:none}
+input,select{font-family:var(--font-body);outline:none}
+
+/* ===== SHARED: Glass Card ===== */
+.glass{
+  background:var(--glass);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:20px;
+}
+
+/* ===== CONFIG PAGE ===== */
+.config-page{
+  display:flex;align-items:center;justify-content:center;min-height:100vh;
+  padding:24px;position:relative;overflow:hidden;
+}
+.config-page::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 600px 400px at 50% 30%,rgba(240,180,41,.07) 0%,transparent 100%),
+    radial-gradient(ellipse 400px 300px at 30% 70%,rgba(34,211,238,.03) 0%,transparent 100%),
+    radial-gradient(ellipse 400px 300px at 80% 80%,rgba(240,180,41,.04) 0%,transparent 100%);
+  z-index:0;
+}
+.config-page::after{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(240,180,41,.015) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(240,180,41,.015) 1px,transparent 1px);
+  background-size:40px 40px;
+  z-index:0;
+}
+.config-container{
+  width:100%;max-width:500px;position:relative;z-index:1;
+  background:rgba(8,14,30,.75);
+  backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);
+  border:1px solid rgba(240,180,41,.1);
+  border-radius:28px;overflow:hidden;
+  box-shadow:
+    0 0 120px rgba(240,180,41,.06),
+    0 40px 80px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(240,180,41,.08);
+}
+.config-header{
+  text-align:center;padding:48px 32px 32px;position:relative;
+  background:linear-gradient(180deg,rgba(240,180,41,.04) 0%,transparent 100%);
+}
+.config-header::after{
+  content:'';position:absolute;bottom:0;left:8%;right:8%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(240,180,41,.25),rgba(240,180,41,.08),transparent);
+}
+.config-header h1{
+  font-family:var(--font-display);font-size:28px;font-weight:800;
+  letter-spacing:4px;
+  background:linear-gradient(135deg,var(--neon-gold) 0%,var(--neon-gold2) 40%,#fff 50%,var(--neon-gold2) 60%,var(--neon-gold) 100%);
+  background-size:300% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:shimmerText 5s linear infinite;
+  margin-bottom:6px;
+  filter:drop-shadow(0 0 20px rgba(240,180,41,.2));
+}
+@keyframes shimmerText{from{background-position:0% center}to{background-position:300% center}}
+.config-header p{
+  font-size:13px;color:var(--text2);line-height:1.8;letter-spacing:.3px;
+}
+.config-header p .accent{color:var(--neon-gold2);font-weight:500}
+
+.config-body{padding:28px 32px 36px}
+
+/* Step sections */
+.config-step{
+  margin-bottom:24px;position:relative;
+  padding-left:0;
+}
+.config-step:last-of-type{margin-bottom:20px}
+.step-label{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:14px;
+}
+.step-num{
+  width:22px;height:22px;border-radius:7px;
+  background:linear-gradient(135deg,rgba(240,180,41,.15),rgba(240,180,41,.08));
+  border:1px solid rgba(240,180,41,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:10px;font-weight:700;
+  color:var(--neon-gold);letter-spacing:0;
+  flex-shrink:0;
+}
+.step-text{
+  font-size:11px;color:var(--text3);
+  letter-spacing:1.5px;text-transform:uppercase;
+  font-family:var(--font-display);
+}
+
+/* Custom segmented control for salary type */
+.seg-control{
+  display:flex;gap:0;
+  background:rgba(5,10,21,.6);border-radius:12px;
+  border:1px solid rgba(240,180,41,.08);
+  padding:3px;margin-bottom:12px;
+  position:relative;
+}
+.seg-btn{
+  flex:1;height:36px;border-radius:9px;
+  background:transparent;color:var(--text3);
+  font-size:13px;font-weight:500;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .25s;position:relative;z-index:1;
+  letter-spacing:.5px;
+}
+.seg-btn.active{
+  color:#050a15;font-weight:700;
+  background:linear-gradient(135deg,var(--neon-gold),#d99e1e);
+  box-shadow:0 0 16px rgba(240,180,41,.2);
+}
+.seg-btn:not(.active):hover{color:var(--text2)}
+
+/* Amount input */
+.amount-input-wrap{
+  position:relative;margin-bottom:4px;
+}
+.amount-prefix{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  font-family:var(--font-display);font-size:18px;font-weight:700;
+  color:var(--neon-gold);opacity:.6;pointer-events:none;
+}
+.amount-input{
+  width:100%;height:56px;padding:0 16px 0 42px;
+  background:rgba(5,10,21,.5);
+  border:1px solid rgba(240,180,41,.12);
+  border-radius:14px;
+  color:var(--text);font-size:22px;font-weight:600;
+  font-family:var(--font-display);letter-spacing:1px;
+  transition:all .3s;
+  -moz-appearance:textfield;
+}
+.amount-input::-webkit-inner-spin-button,
+.amount-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.amount-input::placeholder{
+  color:var(--text3);font-size:15px;font-weight:400;
+  font-family:var(--font-body);letter-spacing:0;
+}
+.amount-input:focus{
+  border-color:var(--neon-gold);
+  box-shadow:0 0 0 3px rgba(240,180,41,.06),0 0 30px rgba(240,180,41,.06);
+}
+
+/* Inline row */
+.form-row{display:flex;gap:10px}
+.form-row .form-group{flex:1}
+.form-group{margin-bottom:0}
+.form-group label{
+  display:block;font-size:11px;color:var(--text3);
+  margin-bottom:6px;font-weight:400;letter-spacing:.5px;
+}
+
+/* Common input for selects */
+.form-input{
+  width:100%;height:42px;padding:0 14px;
+  background:rgba(5,10,21,.5);border:1px solid rgba(240,180,41,.1);
+  border-radius:11px;color:var(--text);font-size:13px;
+  transition:border-color .3s,box-shadow .3s;
+}
+.form-input:focus{
+  border-color:var(--neon-gold);
+  box-shadow:0 0 0 3px rgba(240,180,41,.06);
+}
+select.form-input{
+  appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23f0b429' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+}
+.form-check{
+  display:flex;align-items:center;gap:10px;margin-top:8px;cursor:pointer;
+  font-size:13px;color:var(--text2);
+}
+.form-check input[type="checkbox"]{
+  width:18px;height:18px;border-radius:6px;
+  accent-color:var(--neon-gold);cursor:pointer;
+}
+
+/* Time picker buttons */
+.time-picker-row{
+  display:flex;align-items:center;gap:8px;
+}
+.time-block{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.time-block-label{
+  font-size:10px;color:var(--text3);letter-spacing:.5px;
+}
+.time-input-wrap{
+  display:flex;align-items:center;gap:0;
+  background:rgba(5,10,21,.5);
+  border:1px solid rgba(240,180,41,.1);
+  border-radius:12px;overflow:hidden;
+  height:48px;width:100%;
+  transition:border-color .3s,box-shadow .3s;
+}
+.time-input-wrap:focus-within{
+  border-color:var(--neon-gold);
+  box-shadow:0 0 0 3px rgba(240,180,41,.06);
+}
+.time-input-wrap .arrow-btn{
+  width:36px;height:100%;
+  background:rgba(240,180,41,.04);
+  border:none;color:var(--text3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;cursor:pointer;
+  transition:all .15s;flex-shrink:0;
+}
+.time-input-wrap .arrow-btn:hover{color:var(--neon-gold);background:rgba(240,180,41,.1)}
+.time-input-wrap .arrow-btn:active{background:rgba(240,180,41,.15)}
+.time-display{
+  flex:1;text-align:center;
+  font-family:var(--font-display);font-size:16px;font-weight:600;
+  color:var(--text);letter-spacing:1px;
+  background:transparent;border:none;
+  cursor:pointer;
+  -moz-appearance:textfield;
+}
+.time-display::-webkit-inner-spin-button,
+.time-display::-webkit-outer-spin-button{-webkit-appearance:none}
+.time-separator{
+  color:var(--text3);font-size:24px;font-weight:300;
+  padding:0 4px;
+}
+
+/* Toggle switch */
+.toggle-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;border-radius:12px;
+  background:rgba(5,10,21,.3);
+  border:1px solid rgba(240,180,41,.06);
+  cursor:pointer;transition:all .2s;
+  margin-top:8px;
+}
+.toggle-row:hover{background:rgba(5,10,21,.5);border-color:rgba(240,180,41,.12)}
+.toggle-switch{
+  position:relative;width:40px;height:22px;flex-shrink:0;
+}
+.toggle-switch input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{
+  position:absolute;inset:0;border-radius:11px;
+  background:rgba(240,180,41,.08);border:1px solid rgba(240,180,41,.15);
+  transition:all .25s;cursor:pointer;
+}
+.toggle-track::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:16px;height:16px;border-radius:8px;
+  background:var(--text3);transition:all .25s;
+}
+.toggle-switch input:checked + .toggle-track{
+  background:rgba(240,180,41,.2);border-color:var(--neon-gold);
+}
+.toggle-switch input:checked + .toggle-track::after{
+  left:20px;background:var(--neon-gold);
+  box-shadow:0 0 8px rgba(240,180,41,.4);
+}
+.toggle-label{font-size:13px;color:var(--text2);line-height:1.4}
+.toggle-label .sub{display:block;font-size:11px;color:var(--text3);margin-top:2px}
+
+.lunch-fields{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.lunch-fields.open{max-height:80px}
+
+/* Privacy note */
+.privacy-note{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px;border-radius:12px;
+  background:rgba(34,211,238,.04);
+  border:1px solid rgba(34,211,238,.08);
+  margin-bottom:24px;
+  font-size:11px;color:rgba(34,211,238,.7);line-height:1.5;
+}
+.privacy-note svg{flex-shrink:0;opacity:.6}
+
+/* Start button */
+.btn-start{
+  width:100%;height:54px;border-radius:14px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--neon-gold) 0%,#d99e1e 100%);
+  color:#050a15;font-family:var(--font-display);font-size:15px;font-weight:800;
+  letter-spacing:3px;
+  transition:transform .15s,box-shadow .15s;
+  box-shadow:
+    0 0 40px rgba(240,180,41,.15),
+    0 4px 24px rgba(240,180,41,.2),
+    inset 0 1px 0 rgba(255,255,255,.2);
+}
+.btn-start::before{
+  content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+  animation:btnShine 3.5s ease infinite;
+}
+@keyframes btnShine{0%,100%{left:-100%}50%{left:140%}}
+.btn-start:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 50px rgba(240,180,41,.25),0 8px 30px rgba(240,180,41,.2);
+}
+.btn-start:active{transform:translateY(0)}
+
+/* Config page responsive */
+@media(max-width:520px){
+  .config-header{padding:36px 20px 24px}
+  .config-header h1{font-size:22px;letter-spacing:2px}
+  .config-body{padding:24px 20px 28px}
+  .config-step{margin-bottom:20px}
+  .amount-input{height:50px;font-size:18px}
+}
+
+/* ===== DASHBOARD ===== */
+.dashboard{
+  display:none;min-height:100vh;position:relative;
+  background:var(--bg);overflow:hidden;
+}
+.dashboard.active{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}
+
+/* ECG Canvas */
+#ecgCanvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;opacity:.6;
+}
+
+/* Pulse rings */
+.pulse-rings{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:0;pointer-events:none;
+}
+.pulse-ring{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  border-radius:50%;
+  border:1px solid var(--neon-gold);
+  animation:pulseExpand 3s ease-out infinite;
+  opacity:0;
+}
+.pulse-ring:nth-child(1){animation-delay:0s}
+.pulse-ring:nth-child(2){animation-delay:.6s}
+.pulse-ring:nth-child(3){animation-delay:1.2s}
+.pulse-ring:nth-child(4){animation-delay:1.8s}
+@keyframes pulseExpand{
+  0%{width:80px;height:80px;opacity:.35}
+  100%{width:700px;height:700px;opacity:0}
+}
+
+/* Ambient glow behind amount */
+.ambient-glow{
+  position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);
+  width:500px;height:500px;
+  background:radial-gradient(circle,rgba(240,180,41,.08) 0%,rgba(240,180,41,.02) 40%,transparent 70%);
+  z-index:0;pointer-events:none;
+  animation:ambientBreath 4s ease-in-out infinite;
+}
+@keyframes ambientBreath{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.7}50%{transform:translate(-50%,-50%) scale(1.15);opacity:1}}
+
+/* Grid pattern overlay */
+.grid-overlay{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background-image:
+    linear-gradient(rgba(240,180,41,.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(240,180,41,.02) 1px,transparent 1px);
+  background-size:60px 60px;
+  z-index:0;pointer-events:none;
+}
+
+.dash-content{
+  position:relative;z-index:1;
+  width:100%;max-width:540px;
+  padding:20px 20px 40px;
+  display:flex;flex-direction:column;align-items:center;
+}
+
+/* Top bar */
+.top-bar{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;margin-bottom:4px;
+  background:var(--glass);backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:16px;
+}
+.top-left{display:flex;align-items:center;gap:10px}
+.status-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--neon-green);
+  box-shadow:0 0 8px var(--neon-green),0 0 20px rgba(16,185,129,.3);
+  animation:dotPulse 1.5s ease-in-out infinite;
+}
+.status-dot.off{background:var(--text3);box-shadow:none;animation:none}
+.status-dot.gold{background:var(--neon-gold);box-shadow:0 0 8px var(--neon-gold),0 0 20px rgba(240,180,41,.3)}
+@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.status-text{font-size:13px;color:var(--text2);letter-spacing:.5px}
+.top-right{display:flex;gap:6px}
+.icon-btn{
+  width:36px;height:36px;border-radius:10px;
+  background:rgba(240,180,41,.06);color:var(--text2);
+  border:1px solid rgba(240,180,41,.08);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .25s;font-size:15px;
+}
+.icon-btn:hover{background:rgba(240,180,41,.12);color:var(--neon-gold);border-color:rgba(240,180,41,.2)}
+.icon-btn.active{color:var(--neon-gold);background:rgba(240,180,41,.12);border-color:rgba(240,180,41,.25)}
+
+/* Date */
+.date-row{
+  font-size:12px;color:var(--text3);margin:12px 0 6px;
+  letter-spacing:1px;
+  font-family:var(--font-display);
+}
+
+/* ===== MAIN AMOUNT — The Hero ===== */
+.amount-hero{
+  position:relative;
+  text-align:center;
+  padding:30px 0 24px;
+}
+.amount-hero-glow{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:320px;height:120px;
+  background:radial-gradient(ellipse,rgba(240,180,41,.1) 0%,transparent 70%);
+  filter:blur(30px);
+  animation:amountGlow 2s ease-in-out infinite alternate;
+}
+@keyframes amountGlow{from{opacity:.6;transform:translate(-50%,-50%) scale(.95)}to{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+.amount-label{
+  font-size:11px;color:var(--text2);letter-spacing:3px;
+  text-transform:uppercase;margin-bottom:10px;position:relative;
+  font-family:var(--font-display);
+}
+.amount-main{
+  font-family:var(--font-display);font-size:62px;font-weight:900;
+  letter-spacing:2px;
+  font-variant-numeric:tabular-nums;
+  color:var(--text);position:relative;
+  line-height:1;
+  text-shadow:0 0 40px rgba(240,180,41,.2);
+}
+.amount-main .currency{
+  font-size:30px;font-weight:600;
+  color:var(--neon-gold);
+  text-shadow:0 0 20px rgba(240,180,41,.4);
+  vertical-align:super;margin-right:4px;
+  position:relative;top:-4px;
+}
+.amount-main.blur{filter:blur(10px);user-select:none}
+.heartbeat-line{
+  position:absolute;bottom:0;left:10%;right:10%;height:24px;
+  overflow:hidden;opacity:.5;
+}
+.heartbeat-line canvas{width:100%;height:100%}
+
+/* Speed row */
+.speed-row{
+  display:flex;justify-content:center;gap:0;
+  margin-bottom:28px;width:100%;
+  background:var(--glass);backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);
+  border-radius:14px;padding:14px 0;overflow:hidden;
+}
+.speed-item{
+  flex:1;text-align:center;
+  border-right:1px solid rgba(240,180,41,.08);
+}
+.speed-item:last-child{border-right:none}
+.speed-val{
+  font-family:var(--font-display);font-size:13px;font-weight:600;
+  color:var(--neon-gold);font-variant-numeric:tabular-nums;
+  letter-spacing:.5px;
+}
+.speed-unit{font-size:10px;color:var(--text3);margin-top:3px;letter-spacing:1px;text-transform:uppercase}
+
+/* ===== Circular Gauge ===== */
+.gauge-section{
+  width:100%;display:flex;justify-content:center;gap:20px;
+  margin-bottom:24px;flex-wrap:wrap;
+}
+.gauge-card{
+  width:160px;padding:18px 14px 14px;text-align:center;
+  background:var(--glass);backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);
+  border-radius:18px;
+  position:relative;overflow:hidden;
+}
+.gauge-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(240,180,41,.2),transparent);
+}
+.gauge-ring{
+  width:90px;height:90px;margin:0 auto 10px;position:relative;
+}
+.gauge-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge-ring .gauge-bg{fill:none;stroke:rgba(240,180,41,.08);stroke-width:5}
+.gauge-ring .gauge-fill{
+  fill:none;stroke:url(#goldGrad);stroke-width:5;
+  stroke-linecap:round;
+  transition:stroke-dashoffset 1s linear;
+  filter:drop-shadow(0 0 6px rgba(240,180,41,.3));
+}
+.gauge-ring .gauge-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:var(--font-display);font-size:18px;font-weight:700;
+  color:var(--neon-gold);font-variant-numeric:tabular-nums;
+  text-shadow:0 0 15px rgba(240,180,41,.3);
+}
+.gauge-label{font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+
+/* Time left */
+.time-left{
+  text-align:center;margin-bottom:22px;
+  font-size:13px;color:var(--text2);letter-spacing:.5px;
+  padding:10px 24px;
+  background:var(--glass);backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);
+  border-radius:12px;display:inline-block;
+}
+.time-left span{color:var(--neon-gold);font-weight:600;font-family:var(--font-display);letter-spacing:.5px}
+
+/* Quote */
+.quote-section{
+  text-align:center;padding:16px 24px;
+  margin-bottom:22px;width:100%;
+  background:linear-gradient(135deg,rgba(240,180,41,.06),rgba(240,180,41,.02));
+  border:1px solid rgba(240,180,41,.1);
+  border-radius:14px;
+  position:relative;overflow:hidden;
+}
+.quote-section::before{
+  content:'"';position:absolute;top:-10px;left:16px;
+  font-size:60px;color:rgba(240,180,41,.08);font-family:Georgia,serif;
+  line-height:1;
+}
+.quote-text{
+  font-size:14px;color:var(--neon-gold2);line-height:1.7;
+  font-style:italic;position:relative;letter-spacing:.3px;
+  transition:opacity .3s ease;
+}
+
+/* Month Calendar */
+.month-calendar{
+  width:100%;
+  background:var(--glass);backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);
+  border-radius:16px;
+  padding:16px 18px;margin-bottom:22px;
+}
+.cal-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:12px;
+}
+.cal-title{
+  font-size:10px;color:var(--text3);letter-spacing:2px;
+  text-transform:uppercase;font-family:var(--font-display);
+}
+.cal-stats{font-size:11px;color:var(--text2)}
+.cal-stats .hl{color:var(--neon-gold);font-weight:600;font-family:var(--font-display)}
+.cal-weekdays{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  margin-bottom:6px;
+}
+.cal-weekdays span{
+  text-align:center;font-size:10px;color:var(--text3);
+  font-family:var(--font-display);letter-spacing:.5px;
+}
+.cal-days{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:4px;
+}
+.cal-day{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  font-size:11px;border-radius:8px;position:relative;
+  color:var(--text3);transition:all .2s;
+}
+.cal-day.work{color:var(--text2)}
+.cal-day.done{
+  color:var(--neon-gold);
+  background:rgba(240,180,41,.06);
+}
+.cal-day.done::after{
+  content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  width:3px;height:3px;border-radius:50%;background:var(--neon-gold);
+}
+.cal-day.today{
+  color:#050a15 !important;background:var(--neon-gold) !important;
+  font-weight:700;box-shadow:0 0 12px rgba(240,180,41,.3);
+}
+.cal-day.today::after{display:none}
+.cal-day.future{color:var(--text3)}
+.cal-day.weekend{color:rgba(74,90,114,.4)}
+
+/* Conversion */
+.conversion-section{
+  width:100%;
+  background:var(--glass);backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);
+  border-radius:16px;
+  padding:16px 20px;margin-bottom:22px;
+  position:relative;
+}
+.conversion-section.refreshing .conversion-grid{
+  opacity:.3;transition:opacity .2s;
+}
+.conversion-grid{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;
+  transition:opacity .3s;
+}
+.conversion-refresh{
+  position:absolute;top:12px;right:12px;
+  width:28px;height:28px;border-radius:8px;
+  background:rgba(240,180,41,.06);border:1px solid rgba(240,180,41,.08);
+  color:var(--text3);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;font-size:14px;
+}
+.conversion-refresh:hover{color:var(--neon-gold);background:rgba(240,180,41,.12)}
+.conversion-refresh.spinning svg{animation:spin .5s ease}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.conversion-title{
+  font-size:10px;color:var(--text3);margin-bottom:12px;
+  letter-spacing:2px;text-transform:uppercase;
+  font-family:var(--font-display);
+}
+.conversion-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.conversion-item{
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;color:var(--text2);
+  padding:8px 12px;border-radius:10px;
+  background:rgba(240,180,41,.03);
+  border:1px solid rgba(240,180,41,.05);
+  transition:border-color .2s,background .2s;
+}
+.conversion-item:hover{border-color:rgba(240,180,41,.12);background:rgba(240,180,41,.06)}
+.conversion-item .emoji{font-size:20px}
+.conversion-item .val{color:var(--neon-gold);font-weight:700;font-family:var(--font-display);font-size:14px}
+
+/* Disclaimer */
+.disclaimer{
+  text-align:center;font-size:11px;color:var(--text3);
+  padding:0 20px;line-height:1.5;letter-spacing:.5px;
+}
+/* Shortcuts hint */
+.shortcuts-hint{
+  display:flex;justify-content:center;gap:16px;
+  margin-top:14px;font-size:11px;color:var(--text3);
+  opacity:.6;
+}
+.shortcuts-hint kbd{
+  display:inline-block;padding:1px 6px;
+  background:rgba(240,180,41,.06);
+  border:1px solid rgba(240,180,41,.1);
+  border-radius:4px;font-family:var(--font-display);
+  font-size:10px;color:var(--text2);
+  margin-right:3px;
+}
+
+/* ===== Settings Drawer ===== */
+.drawer-overlay{
+  display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(5,10,21,.7);backdrop-filter:blur(4px);
+  z-index:100;animation:fadeIn .2s;
+}
+.drawer-overlay.open{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.drawer{
+  position:fixed;top:0;right:-420px;width:400px;max-width:92vw;height:100%;
+  background:rgba(8,16,32,.95);backdrop-filter:blur(30px);
+  z-index:101;transition:right .35s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto;border-left:1px solid rgba(240,180,41,.1);
+  box-shadow:-10px 0 40px rgba(0,0,0,.5);
+}
+.drawer.open{right:0}
+.drawer-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 24px;border-bottom:1px solid rgba(240,180,41,.08);
+  position:sticky;top:0;background:rgba(8,16,32,.98);z-index:1;
+  backdrop-filter:blur(10px);
+}
+.drawer-header h2{
+  font-size:16px;font-weight:600;letter-spacing:1px;
+  font-family:var(--font-display);color:var(--neon-gold);
+}
+.drawer-close{
+  width:34px;height:34px;border-radius:10px;
+  background:rgba(240,180,41,.06);color:var(--text2);
+  border:1px solid rgba(240,180,41,.08);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;transition:all .2s;
+}
+.drawer-close:hover{background:rgba(240,180,41,.12);color:var(--neon-gold)}
+.drawer-body{padding:20px 24px 40px}
+.drawer-body .form-group{margin-bottom:14px}
+.drawer-body .form-input{height:42px;font-size:14px}
+.drawer-footer{
+  padding:16px 24px;border-top:1px solid rgba(240,180,41,.08);
+  display:flex;gap:12px;position:sticky;bottom:0;
+  background:rgba(8,16,32,.98);backdrop-filter:blur(10px);
+}
+.btn-save{
+  flex:1;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--neon-gold),#d99e1e);
+  color:#050a15;font-weight:700;font-size:14px;
+  font-family:var(--font-display);letter-spacing:1px;
+  transition:opacity .2s,box-shadow .2s;
+  box-shadow:0 0 20px rgba(240,180,41,.15);
+}
+.btn-save:hover{opacity:.9;box-shadow:0 0 30px rgba(240,180,41,.25)}
+.btn-clear{
+  height:44px;padding:0 18px;border-radius:12px;
+  background:rgba(239,68,68,.08);color:var(--neon-red);font-size:13px;font-weight:500;
+  border:1px solid rgba(239,68,68,.12);
+  transition:background .2s;
+}
+.btn-clear:hover{background:rgba(239,68,68,.15)}
+
+/* ===== Share Modal ===== */
+.modal-overlay{
+  display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(5,10,21,.8);backdrop-filter:blur(8px);
+  z-index:200;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex}
+.share-card{
+  width:380px;max-width:100%;
+  background:rgba(8,16,32,.95);backdrop-filter:blur(30px);
+  border-radius:24px;border:1px solid rgba(240,180,41,.12);
+  overflow:hidden;
+  box-shadow:0 0 60px rgba(240,180,41,.08),0 30px 60px rgba(0,0,0,.5);
+  animation:slideUp .35s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideUp{from{transform:translateY(30px) scale(.96);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.share-card-header{
+  padding:30px 24px 16px;text-align:center;
+  position:relative;
+}
+.share-card-header::after{
+  content:'';position:absolute;bottom:0;left:15%;right:15%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(240,180,41,.2),transparent);
+}
+.share-card-header h3{
+  font-family:var(--font-display);font-size:18px;font-weight:700;
+  letter-spacing:2px;
+  background:linear-gradient(135deg,var(--neon-gold),var(--neon-gold2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.share-card-body{padding:8px 24px 24px;text-align:center}
+.share-amount{
+  font-family:var(--font-display);font-size:44px;font-weight:800;
+  margin:16px 0;letter-spacing:1px;
+}
+.share-amount .currency{font-size:26px;color:var(--neon-gold);margin-right:2px}
+.share-amount.blur{filter:blur(8px)}
+.share-meta{font-size:12px;color:var(--text3);margin-bottom:16px;letter-spacing:.5px}
+.share-quote{
+  font-size:14px;color:var(--neon-gold2);padding:14px 16px;
+  background:rgba(240,180,41,.06);border-radius:12px;
+  border:1px solid rgba(240,180,41,.08);
+  font-style:italic;margin-bottom:20px;line-height:1.6;
+}
+.share-footer{
+  padding:14px 24px;border-top:1px solid rgba(240,180,41,.08);
+  display:flex;gap:8px;
+}
+.share-footer button{
+  flex:1;height:42px;border-radius:12px;font-size:13px;font-weight:500;
+  transition:all .2s;
+}
+.btn-copy{background:var(--neon-gold);color:#050a15;font-weight:600}
+.btn-copy:hover{box-shadow:0 0 20px rgba(240,180,41,.3)}
+.btn-hide-amount{
+  background:rgba(240,180,41,.06);color:var(--text2);
+  border:1px solid rgba(240,180,41,.08);
+}
+.btn-hide-amount.active{background:rgba(240,180,41,.12);color:var(--neon-gold);border-color:rgba(240,180,41,.2)}
+.btn-close-modal{
+  background:rgba(255,255,255,.04);color:var(--text2);
+  border:1px solid rgba(255,255,255,.06);
+}
+
+/* ===== Toast ===== */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:rgba(8,16,32,.92);backdrop-filter:blur(24px);
+  color:var(--neon-gold);padding:14px 28px;
+  border-radius:16px;font-size:14px;z-index:300;letter-spacing:.3px;
+  box-shadow:0 0 40px rgba(240,180,41,.12),0 8px 30px rgba(0,0,0,.5);
+  border:1px solid rgba(240,180,41,.15);
+  transition:transform .4s cubic-bezier(.4,0,.2,1),opacity .4s;opacity:0;
+  max-width:90vw;text-align:center;line-height:1.5;
+  white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.milestone{
+  font-size:16px;font-weight:600;
+  border-color:rgba(240,180,41,.3);
+  box-shadow:0 0 60px rgba(240,180,41,.15),0 8px 40px rgba(0,0,0,.5);
+}
+
+/* ===== Responsive ===== */
+@media(max-width:520px){
+  .amount-main{font-size:44px}
+  .amount-main .currency{font-size:22px}
+  .config-header{padding:28px 20px 20px}
+  .config-header h1{font-size:22px}
+  .config-body{padding:20px 20px 24px}
+  .speed-row{gap:0;border-radius:12px}
+  .gauge-card{width:140px;padding:14px 10px 10px}
+  .gauge-ring{width:76px;height:76px}
+  .gauge-ring .gauge-center{font-size:15px}
+  .share-card{width:100%}
+  .drawer{width:100%;max-width:100%}
+  .pulse-ring:nth-child(3),.pulse-ring:nth-child(4){display:none}
+}
+
+/* reduce motion */
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:0s !important;transition-duration:0s !important}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG Gradient Definition (hidden) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d99e1e"/>
+      <stop offset="50%" stop-color="#f0b429"/>
+      <stop offset="100%" stop-color="#fcd34d"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- ===== Config Page ===== -->
+<div class="config-page" id="configPage">
+  <div class="config-container">
+    <div class="config-header">
+      <h1>薪动时刻</h1>
+      <p>看看今天公司已经为你的时间支付了多少钱</p>
+    </div>
+    <div class="config-body">
+
+      <!-- Step 1: Salary -->
+      <div class="config-step">
+        <div class="step-label"><span class="step-num">01</span><span class="step-text">收入配置</span></div>
+        <div class="seg-control" id="cfgTypeSeg">
+          <button class="seg-btn active" data-val="monthly">月薪</button>
+          <button class="seg-btn" data-val="yearly">年薪</button>
+          <button class="seg-btn" data-val="daily">日薪</button>
+          <button class="seg-btn" data-val="hourly">时薪</button>
+        </div>
+        <input type="hidden" id="cfgType" value="monthly">
+        <div class="amount-input-wrap">
+          <span class="amount-prefix" id="cfgCurrencySymbol">¥</span>
+          <input type="number" class="amount-input" id="cfgAmount" placeholder="输入你的薪资金额" min="0" step="100">
+        </div>
+        <div class="form-row" style="margin-top:10px">
+          <div class="form-group">
+            <label>货币</label>
+            <select class="form-input" id="cfgCurrency">
+              <option value="CNY">¥ 人民币</option>
+              <option value="USD">$ 美元</option>
+              <option value="HKD">HK$ 港币</option>
+              <option value="SGD">S$ 新加坡元</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>每周工作</label>
+            <select class="form-input" id="cfgWorkDays">
+              <option value="5" selected>5 天</option>
+              <option value="6">6 天</option>
+              <option value="7">7 天</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Work hours -->
+      <div class="config-step">
+        <div class="step-label"><span class="step-num">02</span><span class="step-text">工作时间</span></div>
+        <div class="time-picker-row">
+          <div class="time-block">
+            <div class="time-block-label">上班</div>
+            <div class="time-input-wrap">
+              <button class="arrow-btn" data-target="cfgStart" data-dir="up">▲</button>
+              <input type="time" class="time-display" id="cfgStart" value="09:00">
+              <button class="arrow-btn" data-target="cfgStart" data-dir="down">▼</button>
+            </div>
+          </div>
+          <div style="padding-top:24px">
+            <span style="color:var(--text3);font-size:18px">→</span>
+          </div>
+          <div class="time-block">
+            <div class="time-block-label">下班</div>
+            <div class="time-input-wrap">
+              <button class="arrow-btn" data-target="cfgEnd" data-dir="up">▲</button>
+              <input type="time" class="time-display" id="cfgEnd" value="18:00">
+              <button class="arrow-btn" data-target="cfgEnd" data-dir="down">▼</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Lunch -->
+      <div class="config-step">
+        <div class="step-label"><span class="step-num">03</span><span class="step-text">午休设置</span></div>
+        <label class="toggle-row">
+          <div class="toggle-switch">
+            <input type="checkbox" id="cfgLunchToggle">
+            <div class="toggle-track"></div>
+          </div>
+          <div class="toggle-label">
+            午休不计入工作时间
+            <span class="sub">开启后将扣除午休时段的赚钱时间</span>
+          </div>
+        </label>
+        <div class="lunch-fields" id="lunchFields">
+          <div class="time-picker-row" style="margin-top:12px">
+            <div class="time-block">
+              <div class="time-block-label">午休开始</div>
+              <div class="time-input-wrap">
+                <button class="arrow-btn" data-target="cfgLunchStart" data-dir="up">▲</button>
+                <input type="time" class="time-display" id="cfgLunchStart" value="12:00">
+                <button class="arrow-btn" data-target="cfgLunchStart" data-dir="down">▼</button>
+              </div>
+            </div>
+            <div style="padding-top:24px">
+              <span style="color:var(--text3);font-size:18px">→</span>
+            </div>
+            <div class="time-block">
+              <div class="time-block-label">午休结束</div>
+              <div class="time-input-wrap">
+                <button class="arrow-btn" data-target="cfgLunchEnd" data-dir="up">▲</button>
+                <input type="time" class="time-display" id="cfgLunchEnd" value="13:00">
+                <button class="arrow-btn" data-target="cfgLunchEnd" data-dir="down">▼</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="privacy-note">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1L2 4v4c0 3.5 2.6 6.8 6 7.5 3.4-.7 6-4 6-7.5V4L8 1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 8l1.5 1.5L10.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>数据仅保存在你的浏览器本地，不会上传到任何服务器</span>
+      </div>
+      <button class="btn-start" id="btnStart">开始赚钱</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Dashboard ===== -->
+<div class="dashboard" id="dashboard">
+  <canvas id="ecgCanvas"></canvas>
+  <div class="pulse-rings" id="pulseRings">
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+  </div>
+  <div class="ambient-glow"></div>
+  <div class="grid-overlay"></div>
+
+  <div class="dash-content">
+    <div class="top-bar">
+      <div class="top-left">
+        <div class="status-dot" id="statusDot"></div>
+        <span class="status-text" id="statusText">正在持续回血</span>
+      </div>
+      <div class="top-right">
+        <button class="icon-btn" id="btnPrivacy" title="隐私模式">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 1L2 4v4c0 3.5 2.6 6.8 6 7.5 3.4-.7 6-4 6-7.5V4L8 1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-btn" id="btnShare" title="生成分享图">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M12 5a2 2 0 100-4 2 2 0 000 4zM4 10a2 2 0 100-4 2 2 0 000 4zM12 15a2 2 0 100-4 2 2 0 000 4z" stroke="currentColor" stroke-width="1.5"/><path d="M6 8.5l4 2M6 5.5l4-2" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSettings" title="设置">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.1 3.1l1.4 1.4M11.5 11.5l1.4 1.4M3.1 12.9l1.4-1.4M11.5 4.5l1.4-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="date-row" id="dateRow">WORKDAY · 2026.05.24</div>
+
+    <div class="amount-hero">
+      <div class="amount-hero-glow"></div>
+      <div class="amount-label">今日已赚</div>
+      <div class="amount-main" id="amountMain">
+        <span class="currency" id="currencySymbol">¥</span><span id="amountValue">0.00</span>
+      </div>
+      <div class="heartbeat-line"><canvas id="miniEcg"></canvas></div>
+    </div>
+
+    <div class="speed-row" id="speedRow">
+      <div class="speed-item">
+        <div class="speed-val" id="perSec">¥0.000</div>
+        <div class="speed-unit">/ 秒</div>
+      </div>
+      <div class="speed-item">
+        <div class="speed-val" id="perMin">¥0.00</div>
+        <div class="speed-unit">/ 分钟</div>
+      </div>
+      <div class="speed-item">
+        <div class="speed-val" id="perHour">¥0.00</div>
+        <div class="speed-unit">/ 小时</div>
+      </div>
+    </div>
+
+    <div class="gauge-section">
+      <div class="gauge-card">
+        <div class="gauge-ring">
+          <svg viewBox="0 0 100 100">
+            <circle class="gauge-bg" cx="50" cy="50" r="42"/>
+            <circle class="gauge-fill" id="dayGauge" cx="50" cy="50" r="42"
+              stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+          </svg>
+          <div class="gauge-center" id="dayPctGauge">0%</div>
+        </div>
+        <div class="gauge-label">今日进度</div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-ring">
+          <svg viewBox="0 0 100 100">
+            <circle class="gauge-bg" cx="50" cy="50" r="42"/>
+            <circle class="gauge-fill" id="monthGauge" cx="50" cy="50" r="42"
+              stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+          </svg>
+          <div class="gauge-center" id="monthPctGauge">0%</div>
+        </div>
+        <div class="gauge-label">本月进度</div>
+      </div>
+    </div>
+
+    <div class="time-left" id="timeLeft">距离下班还有 <span>0h 0m</span></div>
+
+    <div class="quote-section" id="quoteSection">
+      <div class="quote-text" id="quoteText">正在持续回血。</div>
+    </div>
+
+    <div class="month-calendar">
+      <div class="cal-header">
+        <span class="cal-title" id="calTitle">本月工作日</span>
+        <span class="cal-stats" id="calStats">已完成 <span class="hl">0</span> / <span class="hl">0</span> 个工作日</span>
+      </div>
+      <div class="cal-weekdays">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+      </div>
+      <div class="cal-days" id="calDays"></div>
+    </div>
+
+    <div class="conversion-section">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="conversion-title">收入换算</div>
+        <button class="conversion-refresh" id="btnRefreshConv" title="换一批">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 0111-3M14 8a6 6 0 01-11 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 2v3h-3M3 14v-3h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="conversion-grid" id="conversionGrid"></div>
+    </div>
+
+    <div class="disclaimer">仅为估算，不作为薪资或税务依据</div>
+    <div class="shortcuts-hint">
+      <span><kbd>P</kbd> 隐私模式</span>
+      <span><kbd>S</kbd> 设置</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Settings Drawer ===== -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <h2>SETTINGS</h2>
+    <button class="drawer-close" id="drawerClose">&times;</button>
+  </div>
+  <div class="drawer-body">
+    <div class="form-row">
+      <div class="form-group" style="flex:0 0 100px">
+        <label>薪资类型</label>
+        <select class="form-input" id="setType">
+          <option value="monthly">月薪</option>
+          <option value="yearly">年薪</option>
+          <option value="daily">日薪</option>
+          <option value="hourly">时薪</option>
+        </select>
+      </div>
+      <div class="form-group" style="flex:1">
+        <label>薪资金额</label>
+        <input type="number" class="form-input" id="setAmount" min="0" step="100">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex:0 0 100px">
+        <label>货币单位</label>
+        <select class="form-input" id="setCurrency">
+          <option value="CNY">¥ 人民币</option>
+          <option value="USD">$ 美元</option>
+          <option value="HKD">HK$ 港币</option>
+          <option value="SGD">S$ 新加坡元</option>
+        </select>
+      </div>
+      <div class="form-group" style="flex:1">
+        <label>每周工作天数</label>
+        <select class="form-input" id="setWorkDays">
+          <option value="5">5 天</option>
+          <option value="6">6 天</option>
+          <option value="7">7 天</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>上班时间</label>
+        <input type="time" class="form-input" id="setStart">
+      </div>
+      <div class="form-group">
+        <label>下班时间</label>
+        <input type="time" class="form-input" id="setEnd">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-check">
+        <input type="checkbox" id="setLunchToggle">
+        午休不计入工作时间
+      </label>
+      <div class="lunch-fields" id="setLunchFields">
+        <div class="form-row" style="margin-top:10px">
+          <div class="form-group">
+            <input type="time" class="form-input" id="setLunchStart" value="12:00">
+          </div>
+          <div class="form-group">
+            <input type="time" class="form-input" id="setLunchEnd" value="13:00">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="drawer-footer">
+    <button class="btn-save" id="btnSave">SAVE</button>
+    <button class="btn-clear" id="btnClear">清除数据</button>
+  </div>
+</div>
+
+<!-- ===== Share Modal ===== -->
+<div class="modal-overlay" id="shareModal">
+  <div class="share-card">
+    <div class="share-card-header">
+      <h3>薪动时刻</h3>
+    </div>
+    <div class="share-card-body">
+      <div class="share-amount" id="shareAmount">
+        <span class="currency" id="shareCurrency">¥</span><span id="shareValue">0.00</span>
+      </div>
+      <div class="share-meta" id="shareMeta">今日已赚</div>
+      <div class="share-quote" id="shareQuote">正在持续回血。</div>
+    </div>
+    <div class="share-footer">
+      <button class="btn-hide-amount" id="btnHideAmt">隐藏金额</button>
+      <button class="btn-copy" id="btnCopy">复制文案</button>
+      <button class="btn-close-modal" id="btnCloseShare">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== Constants =====
+const STORAGE_KEY = 'salary_ticker_config';
+const CURRENCY_MAP = { CNY: '¥', USD: '$', HKD: 'HK$', SGD: 'S$' };
+const CONVERSIONS = {
+  CNY: [
+    { emoji: '🧋', name: '奶茶', price: 18, unit: '杯' },
+    { emoji: '🍜', name: '螺蛳粉', price: 22, unit: '碗' },
+    { emoji: '☕', name: '星巴克', price: 35, unit: '杯' },
+    { emoji: '🍱', name: '外卖', price: 25, unit: '顿' },
+    { emoji: '🚕', name: '打车', price: 35, unit: '次' },
+    { emoji: '💅', name: '美甲', price: 120, unit: '次' },
+    { emoji: '🎮', name: '游戏皮肤', price: 68, unit: '个' },
+    { emoji: '🎤', name: 'KTV', price: 80, unit: '小时' },
+    { emoji: '🍦', name: '雪糕刺客', price: 15, unit: '根' },
+    { emoji: '🍺', name: '啤酒', price: 8, unit: '瓶' },
+    { emoji: '📱', name: '话费', price: 50, unit: '月' },
+    { emoji: '🧧', name: '红包', price: 200, unit: '个' },
+  ],
+  USD: [
+    { emoji: '☕', name: 'Coffee', price: 5, unit: 'cups' },
+    { emoji: '🍔', name: 'Burger', price: 8, unit: '' },
+    { emoji: '🚕', name: 'Uber', price: 15, unit: 'rides' },
+    { emoji: '🎬', name: 'Movie', price: 14, unit: '' },
+    { emoji: '🍕', name: 'Pizza', price: 12, unit: 'slices' },
+    { emoji: '🎮', name: 'Game', price: 60, unit: '' },
+    { emoji: '🍺', name: 'Beer', price: 7, unit: 'pints' },
+    { emoji: '🎧', name: 'Spotify', price: 11, unit: 'months' },
+    { emoji: '📱', name: 'App', price: 2, unit: '' },
+    { emoji: '🏋️', name: 'Gym', price: 50, unit: 'months' },
+    { emoji: '🍦', name: 'Ice Cream', price: 4, unit: '' },
+    { emoji: '🌮', name: 'Taco', price: 3, unit: '' },
+  ],
+  HKD: [
+    { emoji: '🧋', name: '奶茶', price: 30, unit: '杯' },
+    { emoji: '🍜', name: '茶餐廳', price: 55, unit: '頓' },
+    { emoji: '🚇', name: '地鐵', price: 10, unit: '程' },
+    { emoji: '☕', name: '咖啡', price: 40, unit: '杯' },
+    { emoji: '🍳', name: '茶餐廳早餐', price: 35, unit: '份' },
+    { emoji: '🎮', name: '遊戲', price: 200, unit: '個' },
+    { emoji: '🍺', name: '啤酒', price: 50, unit: '杯' },
+    { emoji: '🎤', name: 'KTV', price: 100, unit: '小時' },
+    { emoji: '🍦', name: '雪糕', price: 25, unit: '個' },
+    { emoji: '📱', name: '數據套餐', price: 80, unit: '月' },
+    { emoji: '🧧', name: '利是', price: 100, unit: '封' },
+    { emoji: '🚕', name: '的士', price: 80, unit: '程' },
+  ],
+  SGD: [
+    { emoji: '☕', name: 'Kopi', price: 5, unit: 'cups' },
+    { emoji: '🍗', name: 'Chicken Rice', price: 5, unit: '' },
+    { emoji: '🚕', name: 'Grab', price: 15, unit: 'rides' },
+    { emoji: '🎬', name: 'Movie', price: 12, unit: '' },
+    { emoji: '🍜', name: 'Mee Pok', price: 4, unit: 'bowls' },
+    { emoji: '🎮', name: 'Game', price: 30, unit: '' },
+    { emoji: '🍺', name: 'Tiger Beer', price: 8, unit: 'pints' },
+    { emoji: '🧋', name: 'Bubble Tea', price: 6, unit: 'cups' },
+    { emoji: '🍦', name: 'Ice Kacang', price: 3, unit: '' },
+    { emoji: '📱', name: 'Data Plan', price: 20, unit: 'months' },
+    { emoji: '🏋️', name: 'Gym', price: 50, unit: 'months' },
+    { emoji: '🌮', name: 'Roti Prata', price: 2, unit: '' },
+  ]
+};
+const QUOTES = {
+  before: [
+    '还没开工，钱包正在热身。',
+    '距离白嫖公司空调还有一点点时间。',
+    '早起是为了赚钱，还是为了赚奶茶钱？',
+    '打工人，打工魂，还没打卡先发困。',
+    '上班前的你：今天一定要摸鱼。上班后的你：好忙好忙好忙。',
+  ],
+  working: [
+    '正在持续回血，每一秒都在白嫖公司的钱。',
+    '别慌，你的工资正在以每秒0.03元的速度到账。',
+    '看起来在摸鱼，其实是在进行高收益时间管理。',
+    '表面：认真工作。实际：算今天赚了多少。',
+    '你的发呆是有价值的——公司正在为此买单。',
+    '世界上最赚钱的事：坐在工位上什么也不做。',
+    '老板以为你在加班，其实你在算钱。',
+    '人生建议：多喝水，多上厕所，赚得更多。',
+    '你不是在摸鱼，你是在进行带薪冥想。',
+    '工资不会因为你发呆就停下来。',
+    '坚持住，再熬5分钟就是一杯奶茶。',
+    '今天的目标：赚够一顿火锅。',
+    '你的呼吸是有价值的，公司按秒付费。',
+    '别人996，你007——0点上班0点下班一周7天摸鱼。',
+    '努力工作是给别人看，摸鱼才是为自己活。',
+    '你的存在本身，就是一笔正在增长的投资。',
+    '说出来你可能不信，但我每眨一次眼就赚了0.001元。',
+    '今天公司为你的沉默支付了不少钱。',
+  ],
+  lunch: [
+    '午休暂停计费，但不影响你觉得自己赚到了。',
+    '干饭不积极，思想有问题。赚钱不积极，回去再摸鱼。',
+    '午休的意义：充电两小时，摸鱼一下午。',
+    '吃饭是为了下午更好地摸鱼。',
+    '午休中——此时你的"带薪发呆"额度已用完。',
+    '午饭时间到！推荐菜单：白嫖公司食堂。',
+  ],
+  after: [
+    '今日任务完成：成功从公司白嫖了一天工资。',
+    '恭喜你，今天又成功把公司薅秃了一点。',
+    '下班了。总结：今天赚到钱了，但不多。',
+    '今日打工收益已到账，明天继续来薅。',
+    '老板以为你干了一天活，只有你知道真相。',
+    '今天最大的成就：没被发现在摸鱼。',
+    '下班！今天的你，值这个价吗？值！',
+  ],
+  weekend: [
+    '周末不赚钱，但也不亏——至少没被公司白嫖。',
+    '非工作日：钱包暂停，灵魂回血中。',
+    '周末的意义：让你有时间花掉本周赚的钱。',
+    '今天不上班，是怕公司承受不住你的价值。',
+    '周末快乐！别忘了，周一又是新一轮薅羊毛。',
+    '今日收入：0。今日快乐：∞',
+  ],
+};
+
+// ===== State =====
+let config = null;
+let privacyMode = false;
+let shareHideAmount = false;
+let updateTimer = null;
+let lastDate = null;
+let ecgAnimId = null;
+let quoteTimer = null;
+let isCountingUp = false; // counting animation state
+let lastMilestone = 0; // track last milestone for celebrations
+
+// ===== DOM =====
+const $ = id => document.getElementById(id);
+
+// ===== Storage =====
+function saveConfig(cfg) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch(e) {} }
+function loadConfig() { try { const d = localStorage.getItem(STORAGE_KEY); return d ? JSON.parse(d) : null; } catch(e) { return null; } }
+function clearConfig() { try { localStorage.removeItem(STORAGE_KEY); } catch(e) {} }
+
+// ===== Time Helpers =====
+function timeToMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+function getWorkDaysInMonth(year, month, daysPerWeek) {
+  const totalDays = new Date(year, month + 1, 0).getDate();
+  let count = 0;
+  for (let d = 1; d <= totalDays; d++) {
+    const dow = new Date(year, month, d).getDay();
+    if (daysPerWeek === 5 && dow >= 1 && dow <= 5) count++;
+    else if (daysPerWeek === 6 && dow >= 1 && dow <= 6) count++;
+    else if (daysPerWeek === 7) count++;
+  }
+  return count;
+}
+function getCompletedWorkDays(year, month, today, daysPerWeek) {
+  let count = 0;
+  for (let d = 1; d < today; d++) {
+    const dow = new Date(year, month, d).getDay();
+    if (daysPerWeek === 5 && dow >= 1 && dow <= 5) count++;
+    else if (daysPerWeek === 6 && dow >= 1 && dow <= 6) count++;
+    else if (daysPerWeek === 7) count++;
+  }
+  return count;
+}
+
+// ===== Calc =====
+function getEarningRates(cfg) {
+  let monthlySalary = cfg.amount;
+  if (cfg.type === 'yearly') monthlySalary = cfg.amount / 12;
+  else if (cfg.type === 'daily') monthlySalary = cfg.amount * getWorkDaysInMonth(new Date().getFullYear(), new Date().getMonth(), cfg.workDays);
+  else if (cfg.type === 'hourly') monthlySalary = cfg.amount * getEffectiveDailyHours(cfg) * getWorkDaysInMonth(new Date().getFullYear(), new Date().getMonth(), cfg.workDays);
+  const workDaysMonth = getWorkDaysInMonth(new Date().getFullYear(), new Date().getMonth(), cfg.workDays);
+  const dailySalary = monthlySalary / workDaysMonth;
+  const dailyHours = getEffectiveDailyHours(cfg);
+  const hourlySalary = dailySalary / dailyHours;
+  const perSec = hourlySalary / 3600;
+  const perMin = hourlySalary / 60;
+  return { monthlySalary, dailySalary, hourlySalary, perSec, perMin, perHour: hourlySalary, dailyHours };
+}
+function getEffectiveDailyHours(cfg) {
+  const startMin = timeToMin(cfg.startTime);
+  const endMin = timeToMin(cfg.endTime);
+  let hours = (endMin - startMin) / 60;
+  if (cfg.lunchExcluded) { hours -= (timeToMin(cfg.lunchEnd) - timeToMin(cfg.lunchStart)) / 60; }
+  return Math.max(hours, 0.5);
+}
+function getStatus(cfg) {
+  const now = new Date(); const dow = now.getDay();
+  const isWorkDay = cfg.workDays === 7 || (cfg.workDays === 5 && dow >= 1 && dow <= 5) || (cfg.workDays === 6 && dow >= 1 && dow <= 6);
+  if (!isWorkDay) return 'weekend';
+  const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  const startMin = timeToMin(cfg.startTime); const endMin = timeToMin(cfg.endTime);
+  if (nowMin < startMin) return 'before';
+  if (nowMin >= endMin) return 'after';
+  if (cfg.lunchExcluded) {
+    const ls = timeToMin(cfg.lunchStart); const le = timeToMin(cfg.lunchEnd);
+    if (nowMin >= ls && nowMin < le) return 'lunch';
+  }
+  return 'working';
+}
+function calcEarned(cfg) {
+  const status = getStatus(cfg);
+  if (status === 'weekend' || status === 'before') return 0;
+  if (status === 'after') return getEarningRates(cfg).dailySalary;
+  const now = new Date();
+  const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  const startSec = timeToMin(cfg.startTime) * 60;
+  let workedSec = nowSec - startSec;
+  if (cfg.lunchExcluded) {
+    const lsSec = timeToMin(cfg.lunchStart) * 60;
+    const leSec = timeToMin(cfg.lunchEnd) * 60;
+    if (nowSec >= leSec) workedSec -= (leSec - lsSec);
+    else if (nowSec >= lsSec) workedSec = lsSec - startSec;
+  }
+  workedSec = Math.max(0, workedSec);
+  const { perSec } = getEarningRates(cfg);
+  return Math.min(workedSec * perSec, getEarningRates(cfg).dailySalary);
+}
+function calcDayProgress(cfg) {
+  const status = getStatus(cfg);
+  if (status === 'weekend' || status === 'before') return 0;
+  if (status === 'after') return 100;
+  const { dailySalary } = getEarningRates(cfg);
+  if (dailySalary === 0) return 0;
+  return Math.min((calcEarned(cfg) / dailySalary) * 100, 100);
+}
+function calcMonthProgress(cfg) {
+  const now = new Date();
+  const workDaysMonth = getWorkDaysInMonth(now.getFullYear(), now.getMonth(), cfg.workDays);
+  const completedDays = getCompletedWorkDays(now.getFullYear(), now.getMonth(), now.getDate(), cfg.workDays);
+  const { dailySalary } = getEarningRates(cfg);
+  const totalEarned = completedDays * dailySalary + calcEarned(cfg);
+  const totalMonth = workDaysMonth * dailySalary;
+  if (totalMonth === 0) return 0;
+  return Math.min((totalEarned / totalMonth) * 100, 100);
+}
+
+// ===== Month Calendar =====
+function updateCalendar(cfg) {
+  const now = new Date();
+  const year = now.getFullYear(); const month = now.getMonth(); const today = now.getDate();
+  const totalDays = new Date(year, month + 1, 0).getDate();
+  const firstDow = new Date(year, month, 1).getDay(); // 0=Sun
+  const offset = firstDow === 0 ? 6 : firstDow - 1; // Mon=0
+
+  let workDaysTotal = 0; let workDaysCompleted = 0;
+  let html = '';
+
+  // empty cells for offset
+  for (let i = 0; i < offset; i++) html += '<div class="cal-day"></div>';
+
+  for (let d = 1; d <= totalDays; d++) {
+    const dow = new Date(year, month, d).getDay();
+    const isWork = cfg.workDays === 7 ||
+      (cfg.workDays === 5 && dow >= 1 && dow <= 5) ||
+      (cfg.workDays === 6 && dow >= 1 && dow <= 6);
+    const isPast = d < today;
+    const isToday = d === today;
+
+    let cls = 'cal-day';
+    if (isWork) {
+      workDaysTotal++;
+      if (isPast || isToday) workDaysCompleted++;
+      if (isPast) cls += ' work done';
+      else if (isToday) cls += ' work today';
+      else cls += ' work future';
+    } else {
+      cls += ' weekend';
+    }
+
+    html += `<div class="${cls}">${d}</div>`;
+  }
+
+  $('calDays').innerHTML = html;
+  const monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  $('calTitle').textContent = `${year}年${monthNames[month]} 工作日`;
+  $('calStats').innerHTML = `已完成 <span class="hl">${workDaysCompleted}</span> / <span class="hl">${workDaysTotal}</span> 个工作日`;
+}
+
+// ===== Format =====
+function fmt(n, d = 2) { return n.toFixed(d); }
+function getCurrencySymbol(cfg) { return CURRENCY_MAP[cfg.currency] || '¥'; }
+function randomQuote(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// ===== ECG / Heartbeat Canvas =====
+let ecgData = [];
+let ecgOffset = 0;
+function initEcg() {
+  const canvas = $('ecgCanvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  ecgData = new Array(Math.ceil(canvas.width / 2) + 1).fill(0);
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    ecgData = new Array(Math.ceil(canvas.width / 2) + 1).fill(0);
+  });
+}
+function ecgWave(t) {
+  // Simulate ECG-like waveform: P wave, QRS complex, T wave
+  t = t % 1;
+  if (t < 0.1) return 0;
+  if (t < 0.15) return Math.sin((t - 0.1) / 0.05 * Math.PI) * 0.15; // P wave
+  if (t < 0.2) return 0;
+  if (t < 0.22) return -(t - 0.2) / 0.02 * 0.3; // Q dip
+  if (t < 0.26) return -0.3 + (t - 0.22) / 0.04 * 1.3; // R peak up
+  if (t < 0.3) return 1.0 - (t - 0.26) / 0.04 * 1.4; // R down, S dip
+  if (t < 0.33) return -0.4 + (t - 0.3) / 0.03 * 0.4; // S recover
+  if (t < 0.45) return 0;
+  if (t < 0.55) return Math.sin((t - 0.45) / 0.1 * Math.PI) * 0.25; // T wave
+  return 0;
+}
+function drawEcg() {
+  const canvas = $('ecgCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width; const h = canvas.height;
+  const centerY = h * 0.55;
+  const amp = h * 0.18;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Push new data point
+  ecgOffset += 0.008;
+  ecgData.push(ecgWave(ecgOffset));
+  if (ecgData.length > w / 2) ecgData.shift();
+
+  // Draw the line
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(240,180,41,0.35)';
+  ctx.lineWidth = 2;
+  ctx.shadowColor = 'rgba(240,180,41,0.5)';
+  ctx.shadowBlur = 12;
+  for (let i = 0; i < ecgData.length; i++) {
+    const x = i * 2;
+    const y = centerY - ecgData[i] * amp;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Glow dot at the leading edge
+  const lastY = centerY - ecgData[ecgData.length - 1] * amp;
+  const lastX = (ecgData.length - 1) * 2;
+  ctx.beginPath();
+  ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(240,180,41,0.9)';
+  ctx.shadowColor = 'rgba(240,180,41,0.8)';
+  ctx.shadowBlur = 20;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Fade out the trailing part
+  const gradient = ctx.createLinearGradient(0, 0, 200, 0);
+  gradient.addColorStop(0, 'rgba(5,10,21,1)');
+  gradient.addColorStop(1, 'rgba(5,10,21,0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, centerY - amp - 20, 200, amp * 2 + 40);
+
+  ecgAnimId = requestAnimationFrame(drawEcg);
+}
+
+// ===== Mini ECG under amount =====
+let miniEcgData = [];
+let miniEcgOffset = 0;
+function initMiniEcg() {
+  const canvas = $('miniEcg');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * 2;
+  canvas.height = 48;
+  miniEcgData = new Array(Math.ceil(canvas.width / 3)).fill(0);
+}
+function drawMiniEcg() {
+  const canvas = $('miniEcg');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width; const h = canvas.height;
+  const centerY = h / 2;
+  const amp = h * 0.35;
+
+  ctx.clearRect(0, 0, w, h);
+
+  miniEcgOffset += 0.012;
+  miniEcgData.push(ecgWave(miniEcgOffset));
+  if (miniEcgData.length > w / 3) miniEcgData.shift();
+
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(240,180,41,0.5)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < miniEcgData.length; i++) {
+    const x = i * 3;
+    const y = centerY - miniEcgData[i] * amp;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  requestAnimationFrame(drawMiniEcg);
+}
+
+// ===== UI Update =====
+function updateDashboard() {
+  if (!config) return;
+  const now = new Date();
+  const today = now.toDateString();
+  if (lastDate && lastDate !== today) { lastDate = today; }
+
+  const status = getStatus(config);
+  const { perSec, perMin, perHour, dailySalary } = getEarningRates(config);
+  const earned = calcEarned(config);
+  const dayProg = calcDayProgress(config);
+  const monthProg = calcMonthProgress(config);
+  const sym = getCurrencySymbol(config);
+
+  // status
+  const dot = $('statusDot');
+  const stxt = $('statusText');
+  dot.className = 'status-dot';
+  if (status === 'working') { stxt.textContent = '上班赚钱中'; }
+  else if (status === 'lunch') { dot.classList.add('gold'); stxt.textContent = '午休中'; }
+  else if (status === 'after') { dot.className = 'status-dot off'; stxt.textContent = '已下班'; }
+  else if (status === 'weekend') { dot.className = 'status-dot off'; stxt.textContent = '非工作日'; }
+  else { dot.className = 'status-dot off'; stxt.textContent = '等待开工'; }
+
+  // date
+  const y = now.getFullYear(); const m = String(now.getMonth()+1).padStart(2,'0'); const d = String(now.getDate()).padStart(2,'0');
+  const dayLabel = status === 'weekend' ? 'DAY OFF' : 'WORKDAY';
+  $('dateRow').textContent = `${dayLabel} · ${y}.${m}.${d}`;
+
+  // amount
+  const amountEl = $('amountMain');
+  if (privacyMode) { amountEl.classList.add('blur'); } else { amountEl.classList.remove('blur'); }
+  if (!isCountingUp) {
+    $('currencySymbol').textContent = sym;
+    $('amountValue').textContent = fmt(earned);
+  }
+
+  // dynamic page title
+  if (!privacyMode) {
+    document.title = `${sym}${fmt(earned)} · 薪动时刻`;
+  } else {
+    document.title = '薪动时刻 · 上班赚钱中';
+  }
+
+  // milestone check
+  checkMilestones(earned);
+
+  // speed
+  $('perSec').textContent = privacyMode ? '×.×××' : sym + fmt(perSec, 3);
+  $('perMin').textContent = privacyMode ? '×.××' : sym + fmt(perMin);
+  $('perHour').textContent = privacyMode ? '×.×' : sym + fmt(perHour);
+
+  // circular gauges
+  const circumference = 263.9;
+  const dayOffset = circumference - (circumference * dayProg / 100);
+  const monthOffset = circumference - (circumference * monthProg / 100);
+  $('dayGauge').style.strokeDashoffset = dayOffset;
+  $('monthGauge').style.strokeDashoffset = monthOffset;
+  $('dayPctGauge').textContent = fmt(dayProg, 0) + '%';
+  $('monthPctGauge').textContent = fmt(monthProg, 0) + '%';
+
+  // time left
+  if (status === 'working' || status === 'lunch') {
+    const endMin = timeToMin(config.endTime);
+    const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+    let left = endMin - nowMin;
+    if (config.lunchExcluded && status !== 'lunch') {
+      const ls = timeToMin(config.lunchStart); const le = timeToMin(config.lunchEnd);
+      if (nowMin < ls) left -= (le - ls);
+    }
+    left = Math.max(0, left);
+    const h = Math.floor(left / 60); const m = Math.floor(left % 60);
+    $('timeLeft').innerHTML = `距离下班还有 <span>${h > 0 ? h + 'h ' : ''}${m}m</span>`;
+  } else if (status === 'after') {
+    $('timeLeft').innerHTML = '今日工作已结束，辛苦了';
+  } else if (status === 'weekend') {
+    $('timeLeft').innerHTML = '今天不用上班，好好休息';
+  } else {
+    const startMin = timeToMin(config.startTime);
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const left = startMin - nowMin;
+    if (left > 0) {
+      const h = Math.floor(left / 60); const m = Math.floor(left % 60);
+      $('timeLeft').innerHTML = `距离上班还有 <span>${h > 0 ? h + 'h ' : ''}${m}m</span>`;
+    }
+  }
+
+  // quote
+  const quotes = QUOTES[status] || QUOTES.before;
+  if (!quotes.includes($('quoteText').textContent)) {
+    $('quoteText').textContent = randomQuote(quotes);
+  }
+
+  // calendar
+  updateCalendar(config);
+
+  // conversion - show random 6 from the pool
+  const allConvs = CONVERSIONS[config.currency] || CONVERSIONS.CNY;
+  const shuffled = [...allConvs].sort(() => Math.random() - 0.5);
+  const convs = shuffled.slice(0, 6);
+  $('conversionGrid').innerHTML = convs.map(c => {
+    const val = earned / c.price;
+    const display = val < 0.1 ? '0.x' : fmt(val, 1);
+    return `<div class="conversion-item"><span class="emoji">${c.emoji}</span><span class="val">${display}</span>${c.unit} ${c.name}</div>`;
+  }).join('');
+}
+
+// ===== Counting Animation =====
+function animateCountUp(targetVal, duration) {
+  isCountingUp = true;
+  const startTime = performance.now();
+  const sym = getCurrencySymbol(config);
+
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    // ease-out cubic
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = targetVal * eased;
+    $('amountValue').textContent = fmt(current);
+    $('currencySymbol').textContent = sym;
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    } else {
+      isCountingUp = false;
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+// ===== Milestone Celebrations =====
+const MILESTONES_CNY = [
+  { amount: 5, text: '赚了 5 块！可以买根冰棍了 🍦' },
+  { amount: 15, text: '15 块到手！雪糕刺客自由达成 🍦' },
+  { amount: 18, text: '奶茶自由！🧋' },
+  { amount: 25, text: '赚够一顿外卖了！🍱' },
+  { amount: 35, text: '打车自由！想去哪就去哪 🚕' },
+  { amount: 50, text: '半百了！赚够一周话费 📱' },
+  { amount: 68, text: '游戏皮肤自由！🎮' },
+  { amount: 100, text: '100 块！今天对得起自己了 💰' },
+  { amount: 120, text: '可以做一次美甲了 💅' },
+  { amount: 200, text: '200 块！赚够一个大红包 🧧' },
+  { amount: 300, text: '300！下班必须吃顿好的 🍲' },
+  { amount: 500, text: '500 大关！今天没白来 💪' },
+  { amount: 800, text: '800！离土豪又近了一步 🏆' },
+  { amount: 1000, text: '1000 块！今天的你闪闪发光 ✨' },
+];
+
+function checkMilestones(earned) {
+  if (privacyMode) return;
+  const milestones = MILESTONES_CNY; // simplified — use currency-specific ones in production
+  for (let i = milestones.length - 1; i >= 0; i--) {
+    if (earned >= milestones[i].amount && lastMilestone < milestones[i].amount) {
+      lastMilestone = milestones[i].amount;
+      showToast(milestones[i].text, true);
+      break;
+    }
+  }
+}
+
+// ===== Navigation =====
+function showDashboard() {
+  $('configPage').style.display = 'none';
+  $('dashboard').classList.add('active');
+  lastDate = new Date().toDateString();
+  lastMilestone = 0;
+  initEcg();
+  drawEcg();
+  setTimeout(() => { initMiniEcg(); drawMiniEcg(); }, 100);
+  startUpdates();
+  // counting animation
+  const earned = calcEarned(config);
+  if (earned > 0) {
+    animateCountUp(earned, 1800);
+  }
+  // rotate quotes every 8s
+  if (quoteTimer) clearInterval(quoteTimer);
+  quoteTimer = setInterval(() => {
+    if (!config) return;
+    const status = getStatus(config);
+    const quotes = QUOTES[status] || QUOTES.before;
+    const el = $('quoteText');
+    el.style.opacity = '0';
+    setTimeout(() => {
+      el.textContent = randomQuote(quotes);
+      el.style.opacity = '1';
+    }, 300);
+  }, 8000);
+}
+function showConfig() {
+  stopUpdates();
+  if (ecgAnimId) cancelAnimationFrame(ecgAnimId);
+  if (quoteTimer) { clearInterval(quoteTimer); quoteTimer = null; }
+  $('dashboard').classList.remove('active');
+  $('configPage').style.display = 'flex';
+}
+function startUpdates() {
+  updateDashboard();
+  if (updateTimer) clearInterval(updateTimer);
+  updateTimer = setInterval(updateDashboard, 200);
+}
+function stopUpdates() {
+  if (updateTimer) { clearInterval(updateTimer); updateTimer = null; }
+}
+
+// ===== Config Form =====
+function readConfigForm(prefix) {
+  return {
+    type: $(prefix + 'Type').value, amount: parseFloat($(prefix + 'Amount').value) || 0,
+    currency: $(prefix + 'Currency').value, workDays: parseInt($(prefix + 'WorkDays').value) || 5,
+    startTime: $(prefix + 'Start').value, endTime: $(prefix + 'End').value,
+    lunchExcluded: $(prefix + 'LunchToggle').checked,
+    lunchStart: $(prefix + 'LunchStart').value, lunchEnd: $(prefix + 'LunchEnd').value,
+  };
+}
+function fillConfigForm(prefix, cfg) {
+  $(prefix + 'Type').value = cfg.type; $(prefix + 'Amount').value = cfg.amount;
+  $(prefix + 'Currency').value = cfg.currency; $(prefix + 'WorkDays').value = cfg.workDays;
+  $(prefix + 'Start').value = cfg.startTime; $(prefix + 'End').value = cfg.endTime;
+  $(prefix + 'LunchToggle').checked = cfg.lunchExcluded;
+  $(prefix + 'LunchStart').value = cfg.lunchStart || '12:00';
+  $(prefix + 'LunchEnd').value = cfg.lunchEnd || '13:00';
+  toggleLunchFields(prefix);
+  // sync seg control on config page
+  if (prefix === 'cfg') {
+    document.querySelectorAll('#cfgTypeSeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === cfg.type);
+    });
+    $('cfgCurrencySymbol').textContent = CURRENCY_MAP[cfg.currency] || '¥';
+  }
+}
+function toggleLunchFields(prefix) {
+  const fields = $(prefix === 'cfg' ? 'lunchFields' : 'setLunchFields');
+  if ($(prefix + 'LunchToggle').checked) fields.classList.add('open');
+  else fields.classList.remove('open');
+}
+function validateConfig(cfg) {
+  if (!cfg.amount || cfg.amount <= 0) { showToast('请输入有效的薪资金额'); return false; }
+  if (timeToMin(cfg.endTime) <= timeToMin(cfg.startTime)) { showToast('下班时间必须晚于上班时间'); return false; }
+  if (cfg.lunchExcluded && timeToMin(cfg.lunchEnd) <= timeToMin(cfg.lunchStart)) { showToast('午休结束时间必须晚于开始时间'); return false; }
+  return true;
+}
+
+// ===== Toast =====
+let toastTimer = null;
+function showToast(msg, isMilestone = false) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.toggle('milestone', isMilestone);
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), isMilestone ? 4000 : 2500);
+}
+
+// ===== Share =====
+function updateShareCard() {
+  const sym = getCurrencySymbol(config);
+  const earned = calcEarned(config);
+  const status = getStatus(config);
+  const quotes = QUOTES[status] || QUOTES.before;
+  $('shareCurrency').textContent = sym;
+  $('shareValue').textContent = fmt(earned);
+  $('shareQuote').textContent = randomQuote(quotes);
+  $('shareMeta').textContent = `${new Date().getFullYear()}年${new Date().getMonth()+1}月${new Date().getDate()}日 · 今日已赚`;
+  if (shareHideAmount) {
+    $('shareAmount').classList.add('blur'); $('btnHideAmt').classList.add('active'); $('btnHideAmt').textContent = '显示金额';
+  } else {
+    $('shareAmount').classList.remove('blur'); $('btnHideAmt').classList.remove('active'); $('btnHideAmt').textContent = '隐藏金额';
+  }
+}
+
+// ===== Init =====
+function init() {
+  $('cfgLunchToggle').addEventListener('change', () => toggleLunchFields('cfg'));
+  $('setLunchToggle').addEventListener('change', () => toggleLunchFields('set'));
+
+  // Segmented control for salary type
+  document.querySelectorAll('#cfgTypeSeg .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#cfgTypeSeg .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      $('cfgType').value = btn.dataset.val;
+    });
+  });
+
+  // Currency change updates prefix symbol
+  $('cfgCurrency').addEventListener('change', () => {
+    $('cfgCurrencySymbol').textContent = CURRENCY_MAP[$('cfgCurrency').value] || '¥';
+  });
+
+  // Time picker arrow buttons
+  document.querySelectorAll('.arrow-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = $(btn.dataset.target);
+      if (!target) return;
+      const [h, m] = target.value.split(':').map(Number);
+      const totalMin = h * 60 + m + (btn.dataset.dir === 'up' ? 30 : -30);
+      const newMin = ((totalMin % 1440) + 1440) % 1440;
+      const nh = String(Math.floor(newMin / 60)).padStart(2, '0');
+      const nm = String(newMin % 60).padStart(2, '0');
+      target.value = nh + ':' + nm;
+      target.dispatchEvent(new Event('change'));
+    });
+  });
+
+  $('btnStart').addEventListener('click', () => {
+    const cfg = readConfigForm('cfg');
+    if (!validateConfig(cfg)) return;
+    config = cfg; saveConfig(cfg); showDashboard();
+  });
+
+  $('btnSettings').addEventListener('click', () => {
+    fillConfigForm('set', config);
+    $('drawer').classList.add('open'); $('drawerOverlay').classList.add('open');
+  });
+  function closeDrawer() { $('drawer').classList.remove('open'); $('drawerOverlay').classList.remove('open'); }
+  $('drawerClose').addEventListener('click', closeDrawer);
+  $('drawerOverlay').addEventListener('click', closeDrawer);
+  $('btnSave').addEventListener('click', () => {
+    const cfg = readConfigForm('set');
+    if (!validateConfig(cfg)) return;
+    config = cfg; saveConfig(cfg); closeDrawer(); showToast('设置已保存'); updateDashboard();
+  });
+  $('btnClear').addEventListener('click', () => {
+    if (confirm('确定要清除所有数据吗？')) { clearConfig(); config = null; closeDrawer(); showConfig(); showToast('数据已清除'); }
+  });
+
+  $('btnPrivacy').addEventListener('click', () => {
+    privacyMode = !privacyMode;
+    $('btnPrivacy').classList.toggle('active', privacyMode);
+    showToast(privacyMode ? '隐私模式已开启' : '隐私模式已关闭');
+    updateDashboard();
+  });
+
+  $('btnShare').addEventListener('click', () => { shareHideAmount = false; updateShareCard(); $('shareModal').classList.add('open'); });
+  $('btnCloseShare').addEventListener('click', () => { $('shareModal').classList.remove('open'); });
+  $('shareModal').addEventListener('click', (e) => { if (e.target === $('shareModal')) $('shareModal').classList.remove('open'); });
+  $('btnHideAmt').addEventListener('click', () => { shareHideAmount = !shareHideAmount; updateShareCard(); });
+  $('btnCopy').addEventListener('click', () => {
+    const sym = getCurrencySymbol(config);
+    const earned = fmt(calcEarned(config));
+    const text = shareHideAmount
+      ? '薪动时刻 — 今天又赚了一笔！💰'
+      : `薪动时刻 — 今天已赚 ${sym}${earned}！💰\n每一秒都在到账，摸鱼也是在增值。`;
+    navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板')).catch(() => showToast('复制失败'));
+  });
+
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && config) updateDashboard(); });
+
+  // conversion refresh button
+  $('btnRefreshConv').addEventListener('click', function() {
+    this.classList.add('spinning');
+    updateDashboard();
+    setTimeout(() => this.classList.remove('spinning'), 500);
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (!config) return;
+    // P = toggle privacy
+    if (e.key === 'p' || e.key === 'P') {
+      if (document.activeElement.tagName === 'INPUT') return;
+      privacyMode = !privacyMode;
+      $('btnPrivacy').classList.toggle('active', privacyMode);
+      showToast(privacyMode ? '🔒 隐私模式已开启' : '🔓 隐私模式已关闭');
+      updateDashboard();
+    }
+    // S = open settings
+    if ((e.key === 's' || e.key === 'S') && !e.metaKey && !e.ctrlKey) {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if ($('drawer').classList.contains('open')) return;
+      fillConfigForm('set', config);
+      $('drawer').classList.add('open');
+      $('drawerOverlay').classList.add('open');
+    }
+    // Esc = close modals/drawers
+    if (e.key === 'Escape') {
+      if ($('shareModal').classList.contains('open')) {
+        $('shareModal').classList.remove('open');
+      } else if ($('drawer').classList.contains('open')) {
+        $('drawer').classList.remove('open');
+        $('drawerOverlay').classList.remove('open');
+      }
+    }
+  });
+
+  const saved = loadConfig();
+  if (saved && saved.amount) { config = saved; fillConfigForm('cfg', config); showDashboard(); }
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
